@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>日期計算機｜回診日・領藥日查詢｜鄭煒達診所</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Noto Sans TC 與 Inter 字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body class="bg-[#f4f7f6] text-[#1f2937] min-h-screen flex flex-col items-center justify-start py-5 px-3 sm:py-8 sm:px-4 font-['Noto_Sans_TC','Inter',sans-serif] antialiased">
+
+  <!-- 主卡片容器 -->
+  <main class="w-full max-w-[520px] bg-white rounded-2xl shadow-[0_8px_28px_rgba(46,111,101,0.10)] overflow-hidden border border-[#e2ecea]">
+
+    <!-- 頂部品牌識別 Header -->
+    <header class="bg-gradient-to-br from-[#2e6f65] to-[#3d8b7d] text-white px-5 py-6 text-center">
+      <div class="inline-block bg-white/20 backdrop-blur-sm px-3.5 py-1 rounded-full text-xs sm:text-sm font-medium tracking-wide mb-2.5 border border-white/20">
+        過敏氣喘免疫專科 鄭堪弘醫師｜鄭煒達診所
+      </div>
+      <h1 class="text-2xl sm:text-[1.6rem] font-bold tracking-wide">
+        📅 日期計算機
+      </h1>
+      <p class="text-sm text-white/90 mt-1.5">
+        方便快速計算回診日、領藥日與日期間隔
+      </p>
+    </header>
+
+    <!-- 三大分頁切換列 Tabs -->
+    <nav class="grid grid-cols-3 bg-[#e8f3f1] p-1.5 gap-1.5" role="tablist" aria-label="計算模式切換">
+      <button
+        type="button"
+        id="tab-future"
+        data-tab="future"
+        role="tab"
+        aria-selected="true"
+        class="tab-btn py-2.5 px-2 rounded-xl text-sm sm:text-[0.95rem] font-bold transition-all duration-200 bg-white text-[#2e6f65] shadow-sm cursor-pointer"
+      >
+        1. 未來日期
+      </button>
+      <button
+        type="button"
+        id="tab-past"
+        data-tab="past"
+        role="tab"
+        aria-selected="false"
+        class="tab-btn py-2.5 px-2 rounded-xl text-sm sm:text-[0.95rem] font-semibold transition-all duration-200 bg-transparent text-[#2e6f65]/80 hover:bg-white/60 cursor-pointer"
+      >
+        2. 過去日期
+      </button>
+      <button
+        type="button"
+        id="tab-diff"
+        data-tab="diff"
+        role="tab"
+        aria-selected="false"
+        class="tab-btn py-2.5 px-2 rounded-xl text-sm sm:text-[0.95rem] font-semibold transition-all duration-200 bg-transparent text-[#2e6f65]/80 hover:bg-white/60 cursor-pointer"
+      >
+        3. 日期間隔
+      </button>
+    </nav>
+
+    <!-- 內容區 -->
+    <div class="p-5 sm:p-6">
+
+      <!-- ================= 分頁一：未來日期 ================= -->
+      <section id="panel-future" class="tab-panel block" role="tabpanel" aria-labelledby="tab-future">
+        <div class="mb-4">
+          <label for="future-start" class="block text-sm font-semibold text-gray-800 mb-1.5">
+            起始日期（看診日 / 領藥日）
+          </label>
+          <div class="flex gap-2">
+            <input
+              type="date"
+              id="future-start"
+              class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-base text-gray-800 bg-white focus:outline-none focus:border-[#2e6f65] focus:ring-2 focus:ring-[#2e6f65]/20 transition"
+            />
+            <button
+              type="button"
+              data-today-target="future-start"
+              data-today-mode="future"
+              class="btn-today shrink-0 px-4 py-2.5 rounded-xl border border-[#2e6f65] bg-[#e8f3f1] text-[#2e6f65] text-sm font-semibold hover:bg-[#d6eae6] active:scale-95 transition cursor-pointer"
+            >
+              今天
+            </button>
+          </div>
+        </div>
+
+        <div class="mb-5">
+          <label for="future-days" class="block text-sm font-semibold text-gray-800 mb-1.5">
+            往後推算天數
+          </label>
+          <input
+            type="number"
+            id="future-days"
+            min="0"
+            step="1"
+            value="28"
+            placeholder="請輸入天數"
+            class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-base text-gray-800 bg-white focus:outline-none focus:border-[#2e6f65] focus:ring-2 focus:ring-[#2e6f65]/20 transition"
+          />
+
+          <!-- 常見處方天數快選按鈕 -->
+          <div class="flex flex-wrap gap-2 mt-2.5">
+            <button type="button" data-preset-target="future-days" data-preset-days="3" data-preset-mode="future" class="preset-btn px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-gray-700 text-xs sm:text-sm font-medium hover:bg-[#e8f3f1] hover:border-[#2e6f65] hover:text-[#2e6f65] transition cursor-pointer">+3 天</button>
+            <button type="button" data-preset-target="future-days" data-preset-days="7" data-preset-mode="future" class="preset-btn px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-gray-700 text-xs sm:text-sm font-medium hover:bg-[#e8f3f1] hover:border-[#2e6f65] hover:text-[#2e6f65] transition cursor-pointer">+7 天</button>
+            <button type="button" data-preset-target="future-days" data-preset-days="14" data-preset-mode="future" class="preset-btn px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-gray-700 text-xs sm:text-sm font-medium hover:bg-[#e8f3f1] hover:border-[#2e6f65] hover:text-[#2e6f65] transition cursor-pointer">+14 天</button>
+            <button type="button" data-preset-target="future-days" data-preset-days="28" data-preset-mode="future" class="preset-btn px-3 py-1.5 rounded-lg border border-[#8cc5bc] bg-[#eef8f6] text-[#1e524a] text-xs sm:text-sm font-bold hover:bg-[#dcf0ec] hover:border-[#2e6f65] transition cursor-pointer">+28 天(慢箋)</button>
+            <button type="button" data-preset-target="future-days" data-preset-days="30" data-preset-mode="future" class="preset-btn px-3 py-1.5 rounded-lg border border-[#8cc5bc] bg-[#eef8f6] text-[#1e524a] text-xs sm:text-sm font-bold hover:bg-[#dcf0ec] hover:border-[#2e6f65] transition cursor-pointer">+30 天(慢箋)</button>
+            <button type="button" data-preset-target="future-days" data-preset-days="84" data-preset-mode="future" class="preset-btn px-3 py-1.5 rounded-lg border border-[#8cc5bc] bg-[#eef8f6] text-[#1e524a] text-xs sm:text-sm font-bold hover:bg-[#dcf0ec] hover:border-[#2e6f65] transition cursor-pointer">+84 天(慢箋)</button>
+            <button type="button" data-preset-target="future-days" data-preset-days="90" data-preset-mode="future" class="preset-btn px-3 py-1.5 rounded-lg border border-[#8cc5bc] bg-[#eef8f6] text-[#1e524a] text-xs sm:text-sm font-bold hover:bg-[#dcf0ec] hover:border-[#2e6f65] transition cursor-pointer">+90 天(慢箋)</button>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="btn-calc-future"
+          class="w-full py-3 px-4 rounded-xl bg-[#2e6f65] hover:bg-[#235850] active:scale-[0.99] text-white text-base font-bold shadow-sm transition cursor-pointer"
+        >
+          計算未來日期
+        </button>
+
+        <!-- Inline 錯誤訊息 -->
+        <p id="future-error" class="hidden mt-2.5 text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2 text-center font-medium"></p>
+
+        <!-- 計算結果卡片 -->
+        <div id="future-result" class="hidden mt-5 p-4 sm:p-5 rounded-2xl bg-[#e8f3f1] border border-[#b8dbd5] text-center">
+          <div class="text-xs sm:text-sm font-semibold text-[#2e6f65] mb-1">建議回診 / 領藥日期</div>
+          <div id="future-main" class="text-2xl sm:text-[1.6rem] font-extrabold text-[#134e4a] leading-snug"></div>
+          <div id="future-sub" class="text-sm text-gray-700 mt-1.5 font-medium"></div>
+          <div id="future-warn" class="hidden mt-3 px-3 py-2 rounded-xl bg-amber-100 border border-amber-300 text-amber-900 text-xs sm:text-sm font-semibold text-left leading-relaxed">
+            ⚠️ 提醒：此日為星期日，鄭煒達診所休診，建議提前一天或順延至星期一回診／領藥。
+          </div>
+          <button
+            type="button"
+            data-copy-mode="future"
+            class="btn-copy mt-3.5 px-4 py-1.5 rounded-lg border border-[#2e6f65] bg-white text-[#2e6f65] text-xs sm:text-sm font-semibold hover:bg-[#2e6f65] hover:text-white transition cursor-pointer"
+          >
+            複製結果
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= 分頁二：過去日期 ================= -->
+      <section id="panel-past" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-past">
+        <div class="mb-4">
+          <label for="past-start" class="block text-sm font-semibold text-gray-800 mb-1.5">
+            基準日期
+          </label>
+          <div class="flex gap-2">
+            <input
+              type="date"
+              id="past-start"
+              class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-base text-gray-800 bg-white focus:outline-none focus:border-[#2e6f65] focus:ring-2 focus:ring-[#2e6f65]/20 transition"
+            />
+            <button
+              type="button"
+              data-today-target="past-start"
+              data-today-mode="past"
+              class="btn-today shrink-0 px-4 py-2.5 rounded-xl border border-[#2e6f65] bg-[#e8f3f1] text-[#2e6f65] text-sm font-semibold hover:bg-[#d6eae6] active:scale-95 transition cursor-pointer"
+            >
+              今天
+            </button>
+          </div>
+        </div>
+
+        <div class="mb-5">
+          <label for="past-days" class="block text-sm font-semibold text-gray-800 mb-1.5">
+            往前推算天數
+          </label>
+          <input
+            type="number"
+            id="past-days"
+            min="0"
+            step="1"
+            value="14"
+            placeholder="請輸入天數"
+            class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-base text-gray-800 bg-white focus:outline-none focus:border-[#2e6f65] focus:ring-2 focus:ring-[#2e6f65]/20 transition"
+          />
+
+          <!-- 常見處方天數快選按鈕 -->
+          <div class="flex flex-wrap gap-2 mt-2.5">
+            <button type="button" data-preset-target="past-days" data-preset-days="3" data-preset-mode="past" class="preset-btn px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-gray-700 text-xs sm:text-sm font-medium hover:bg-[#e8f3f1] hover:border-[#2e6f65] hover:text-[#2e6f65] transition cursor-pointer">-3 天</button>
+            <button type="button" data-preset-target="past-days" data-preset-days="7" data-preset-mode="past" class="preset-btn px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-gray-700 text-xs sm:text-sm font-medium hover:bg-[#e8f3f1] hover:border-[#2e6f65] hover:text-[#2e6f65] transition cursor-pointer">-7 天</button>
+            <button type="button" data-preset-target="past-days" data-preset-days="14" data-preset-mode="past" class="preset-btn px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-gray-700 text-xs sm:text-sm font-medium hover:bg-[#e8f3f1] hover:border-[#2e6f65] hover:text-[#2e6f65] transition cursor-pointer">-14 天</button>
+            <button type="button" data-preset-target="past-days" data-preset-days="28" data-preset-mode="past" class="preset-btn px-3 py-1.5 rounded-lg border border-[#8cc5bc] bg-[#eef8f6] text-[#1e524a] text-xs sm:text-sm font-bold hover:bg-[#dcf0ec] hover:border-[#2e6f65] transition cursor-pointer">-28 天(慢箋)</button>
+            <button type="button" data-preset-target="past-days" data-preset-days="30" data-preset-mode="past" class="preset-btn px-3 py-1.5 rounded-lg border border-[#8cc5bc] bg-[#eef8f6] text-[#1e524a] text-xs sm:text-sm font-bold hover:bg-[#dcf0ec] hover:border-[#2e6f65] transition cursor-pointer">-30 天(慢箋)</button>
+            <button type="button" data-preset-target="past-days" data-preset-days="84" data-preset-mode="past" class="preset-btn px-3 py-1.5 rounded-lg border border-[#8cc5bc] bg-[#eef8f6] text-[#1e524a] text-xs sm:text-sm font-bold hover:bg-[#dcf0ec] hover:border-[#2e6f65] transition cursor-pointer">-84 天(慢箋)</button>
+            <button type="button" data-preset-target="past-days" data-preset-days="90" data-preset-mode="past" class="preset-btn px-3 py-1.5 rounded-lg border border-[#8cc5bc] bg-[#eef8f6] text-[#1e524a] text-xs sm:text-sm font-bold hover:bg-[#dcf0ec] hover:border-[#2e6f65] transition cursor-pointer">-90 天(慢箋)</button>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="btn-calc-past"
+          class="w-full py-3 px-4 rounded-xl bg-[#2e6f65] hover:bg-[#235850] active:scale-[0.99] text-white text-base font-bold shadow-sm transition cursor-pointer"
+        >
+          計算過去日期
+        </button>
+
+        <!-- Inline 錯誤訊息 -->
+        <p id="past-error" class="hidden mt-2.5 text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2 text-center font-medium"></p>
+
+        <!-- 計算結果卡片 -->
+        <div id="past-result" class="hidden mt-5 p-4 sm:p-5 rounded-2xl bg-[#e8f3f1] border border-[#b8dbd5] text-center">
+          <div class="text-xs sm:text-sm font-semibold text-[#2e6f65] mb-1">往前推算結果</div>
+          <div id="past-main" class="text-2xl sm:text-[1.6rem] font-extrabold text-[#134e4a] leading-snug"></div>
+          <div id="past-sub" class="text-sm text-gray-700 mt-1.5 font-medium"></div>
+          <button
+            type="button"
+            data-copy-mode="past"
+            class="btn-copy mt-3.5 px-4 py-1.5 rounded-lg border border-[#2e6f65] bg-white text-[#2e6f65] text-xs sm:text-sm font-semibold hover:bg-[#2e6f65] hover:text-white transition cursor-pointer"
+          >
+            複製結果
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= 分頁三：日期間隔 ================= -->
+      <section id="panel-diff" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-diff">
+        <div class="mb-4">
+          <label for="diff-start" class="block text-sm font-semibold text-gray-800 mb-1.5">
+            開始日期（前次看診 / 領藥日）
+          </label>
+          <div class="flex gap-2">
+            <input
+              type="date"
+              id="diff-start"
+              class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-base text-gray-800 bg-white focus:outline-none focus:border-[#2e6f65] focus:ring-2 focus:ring-[#2e6f65]/20 transition"
+            />
+            <button
+              type="button"
+              data-today-target="diff-start"
+              data-today-mode="diff"
+              class="btn-today shrink-0 px-4 py-2.5 rounded-xl border border-[#2e6f65] bg-[#e8f3f1] text-[#2e6f65] text-sm font-semibold hover:bg-[#d6eae6] active:scale-95 transition cursor-pointer"
+            >
+              今天
+            </button>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label for="diff-end" class="block text-sm font-semibold text-gray-800 mb-1.5">
+            結束日期（本次看診 / 預計回診日）
+          </label>
+          <div class="flex gap-2">
+            <input
+              type="date"
+              id="diff-end"
+              class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-base text-gray-800 bg-white focus:outline-none focus:border-[#2e6f65] focus:ring-2 focus:ring-[#2e6f65]/20 transition"
+            />
+            <button
+              type="button"
+              data-today-target="diff-end"
+              data-today-mode="diff"
+              class="btn-today shrink-0 px-4 py-2.5 rounded-xl border border-[#2e6f65] bg-[#e8f3f1] text-[#2e6f65] text-sm font-semibold hover:bg-[#d6eae6] active:scale-95 transition cursor-pointer"
+            >
+              今天
+            </button>
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2.5 text-sm text-gray-600 mb-5 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            id="diff-inclusive"
+            class="w-4 h-4 rounded accent-[#2e6f65] cursor-pointer"
+          />
+          <span>包含起始當日（+1 天，部分藥量天數計算用）</span>
+        </label>
+
+        <button
+          type="button"
+          id="btn-calc-diff"
+          class="w-full py-3 px-4 rounded-xl bg-[#2e6f65] hover:bg-[#235850] active:scale-[0.99] text-white text-base font-bold shadow-sm transition cursor-pointer"
+        >
+          計算間隔天數
+        </button>
+
+        <!-- Inline 錯誤訊息 -->
+        <p id="diff-error" class="hidden mt-2.5 text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2 text-center font-medium"></p>
+
+        <!-- 計算結果卡片 -->
+        <div id="diff-result" class="hidden mt-5 p-4 sm:p-5 rounded-2xl bg-[#e8f3f1] border border-[#b8dbd5] text-center">
+          <div class="text-xs sm:text-sm font-semibold text-[#2e6f65] mb-1">日期間隔差距</div>
+          <div id="diff-main" class="text-2xl sm:text-[1.6rem] font-extrabold text-[#134e4a] leading-snug"></div>
+          <div id="diff-sub" class="text-sm text-gray-700 mt-1.5 font-medium"></div>
+          <button
+            type="button"
+            data-copy-mode="diff"
+            class="btn-copy mt-3.5 px-4 py-1.5 rounded-lg border border-[#2e6f65] bg-white text-[#2e6f65] text-xs sm:text-sm font-semibold hover:bg-[#2e6f65] hover:text-white transition cursor-pointer"
+          >
+            複製結果
+          </button>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- 頁尾品牌 Mark 與診所資訊 Footer -->
+    <footer class="border-t border-gray-200 bg-[#fafcfb] px-5 py-4 text-center">
+      <div class="inline-flex items-center gap-2 bg-[#e8f3f1] border border-[#c5e0db] text-[#2e6f65] px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold mb-2">
+        <span class="w-2 h-2 rounded-full bg-[#2e6f65] inline-block"></span>
+        <span>過敏氣喘免疫專科 鄭堪弘醫師｜鄭煒達診所</span>
+      </div>
+      <div class="text-xs text-gray-500 leading-relaxed">
+        臺中市西區公益路214號｜電話：04-2323-5136<br />
+        門診時間：週一至週六 下午 15:00–17:50｜晚上 19:00–21:50（現場掛號）
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const WEEKDAYS = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+
+      /**
+       * 取得本地時間 YYYY-MM-DD 字串
+       * @param {Date} dateObj
+       * @returns {string}
+       */
+      function formatDateInput(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      /**
+       * 以本地時間解析 YYYY-MM-DD，避免 UTC 時區造成日期少一天
+       * @param {string} dateStr
+       * @returns {Date|null}
+       */
+      function parseLocalDate(dateStr) {
+        if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+        const parts = dateStr.split('-').map(Number);
+        const date = new Date(parts[0], parts[1] - 1, parts[2]);
+        // 驗證日期有效性（例如避免 2026-02-31 自動進位）
+        if (
+          date.getFullYear() !== parts[0] ||
+          date.getMonth() !== parts[1] - 1 ||
+          date.getDate() !== parts[2]
+        ) {
+          return null;
+        }
+        return date;
+      }
+
+      /**
+       * 格式化輸出西元、星期與民國日期
+       * @param {Date} dateObj
+       */
+      function formatDisplay(dateObj) {
+        const y = dateObj.getFullYear();
+        const roc = y - 1911;
+        const m = dateObj.getMonth() + 1;
+        const d = dateObj.getDate();
+        const w = WEEKDAYS[dateObj.getDay()];
+        const rocStr = roc > 0 ? `民國 ${roc} 年 ${m} 月 ${d} 日` : `民前 ${Math.abs(roc) + 1} 年 ${m} 月 ${d} 日`;
+
+        return {
+          full: `${y}/${m}/${d}（${w}）`,
+          roc: rocStr,
+          isSunday: dateObj.getDay() === 0
+        };
+      }
+
+      /**
+       * 顯示或隱藏 inline 錯誤訊息
+       * @param {string} mode - 'future' | 'past' | 'diff'
+       * @param {string} message - 若為空字串則隱藏錯誤
+       */
+      function setError(mode, message) {
+        const errEl = document.getElementById(`${mode}-error`);
+        const resEl = document.getElementById(`${mode}-result`);
+        if (message) {
+          errEl.textContent = message;
+          errEl.classList.remove('hidden');
+          resEl.classList.add('hidden');
+        } else {
+          errEl.textContent = '';
+          errEl.classList.add('hidden');
+        }
+      }
+
+      /**
+       * 切換分頁
+       * @param {string} tabName - 'future' | 'past' | 'diff'
+       */
+      function switchTab(tabName) {
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const isActive = btn.getAttribute('data-tab') === tabName;
+          btn.setAttribute('aria-selected', String(isActive));
+          if (isActive) {
+            btn.className = 'tab-btn py-2.5 px-2 rounded-xl text-sm sm:text-[0.95rem] font-bold transition-all duration-200 bg-white text-[#2e6f65] shadow-sm cursor-pointer';
+          } else {
+            btn.className = 'tab-btn py-2.5 px-2 rounded-xl text-sm sm:text-[0.95rem] font-semibold transition-all duration-200 bg-transparent text-[#2e6f65]/80 hover:bg-white/60 cursor-pointer';
+          }
+        });
+
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          if (panel.id === `panel-${tabName}`) {
+            panel.classList.remove('hidden');
+            panel.classList.add('block');
+          } else {
+            panel.classList.remove('block');
+            panel.classList.add('hidden');
+          }
+        });
+      }
+
+      /**
+       * 功能一：計算未來日期
+       */
+      function calcFuture() {
+        const startStr = document.getElementById('future-start').value;
+        const daysRaw = document.getElementById('future-days').value.trim();
+        const startDate = parseLocalDate(startStr);
+
+        if (!startDate) {
+          setError('future', '請選擇有效的起始日期。');
+          return;
+        }
+        if (daysRaw === '' || isNaN(Number(daysRaw)) || !Number.isInteger(Number(daysRaw)) || Number(daysRaw) < 0) {
+          setError('future', '請輸入 0 或正整數的推算天數。');
+          return;
+        }
+
+        setError('future', '');
+        const days = parseInt(daysRaw, 10);
+        const target = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + days);
+        const info = formatDisplay(target);
+
+        document.getElementById('future-main').textContent = info.full;
+        document.getElementById('future-sub').textContent = `${info.roc}（往後 ${days} 天）`;
+
+        const warnEl = document.getElementById('future-warn');
+        if (info.isSunday) {
+          warnEl.classList.remove('hidden');
+        } else {
+          warnEl.classList.add('hidden');
+        }
+
+        document.getElementById('future-result').classList.remove('hidden');
+      }
+
+      /**
+       * 功能二：計算過去日期
+       */
+      function calcPast() {
+        const startStr = document.getElementById('past-start').value;
+        const daysRaw = document.getElementById('past-days').value.trim();
+        const startDate = parseLocalDate(startStr);
+
+        if (!startDate) {
+          setError('past', '請選擇有效的基準日期。');
+          return;
+        }
+        if (daysRaw === '' || isNaN(Number(daysRaw)) || !Number.isInteger(Number(daysRaw)) || Number(daysRaw) < 0) {
+          setError('past', '請輸入 0 或正整數的推算天數。');
+          return;
+        }
+
+        setError('past', '');
+        const days = parseInt(daysRaw, 10);
+        const target = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() - days);
+        const info = formatDisplay(target);
+
+        document.getElementById('past-main').textContent = info.full;
+        document.getElementById('past-sub').textContent = `${info.roc}（往前 ${days} 天）`;
+        document.getElementById('past-result').classList.remove('hidden');
+      }
+
+      /**
+       * 功能三：計算日期間隔差距
+       */
+      function calcDiff() {
+        const startStr = document.getElementById('diff-start').value;
+        const endStr = document.getElementById('diff-end').value;
+        const inclusive = document.getElementById('diff-inclusive').checked;
+
+        const d1 = parseLocalDate(startStr);
+        const d2 = parseLocalDate(endStr);
+
+        if (!d1 || !d2) {
+          setError('diff', '請選擇有效的開始日期與結束日期。');
+          return;
+        }
+
+        setError('diff', '');
+        const msPerDay = 1000 * 60 * 60 * 24;
+        // 使用 Math.round 避免日光節約時間誤差
+        const rawDiffDays = Math.round((d2.getTime() - d1.getTime()) / msPerDay);
+        const absDays = Math.abs(rawDiffDays) + (inclusive ? 1 : 0);
+        const weeks = Math.floor(absDays / 7);
+        const remDays = absDays % 7;
+
+        document.getElementById('diff-main').textContent = `相差 ${absDays} 天`;
+
+        let detail = `約 ${weeks} 週又 ${remDays} 天`;
+        if (inclusive) detail += '（已包含起始當日）';
+        if (rawDiffDays < 0) detail += '｜結束日早於開始日';
+
+        document.getElementById('diff-sub').textContent = detail;
+        document.getElementById('diff-result').classList.remove('hidden');
+      }
+
+      /**
+       * 依模式觸發對應計算
+       * @param {string} mode
+       */
+      function triggerCalc(mode) {
+        if (mode === 'future') calcFuture();
+        else if (mode === 'past') calcPast();
+        else if (mode === 'diff') calcDiff();
+      }
+
+      /**
+       * 剪貼簿複製（支援 execCommand 與 navigator.clipboard 雙重相容）
+       * @param {string} text
+       * @param {HTMLButtonElement} btnEl
+       */
+      function copyTextWithFeedback(text, btnEl) {
+        const showSuccess = () => {
+          const originalText = '複製結果';
+          btnEl.textContent = '✓ 已複製';
+          btnEl.classList.add('bg-[#2e6f65]', 'text-white');
+          btnEl.classList.remove('bg-white', 'text-[#2e6f65]');
+          setTimeout(() => {
+            btnEl.textContent = originalText;
+            btnEl.classList.remove('bg-[#2e6f65]', 'text-white');
+            btnEl.classList.add('bg-white', 'text-[#2e6f65]');
+          }, 1600);
+        };
+
+        // 優先嘗試傳統 textarea + execCommand，在 iframe 預覽環境中最穩定
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.top = '-9999px';
+          textarea.style.left = '-9999px';
+          document.body.appendChild(textarea);
+          textarea.select();
+          textarea.setSelectionRange(0, textarea.value.length);
+          const copied = document.execCommand('copy');
+          document.body.removeChild(textarea);
+          if (copied) {
+            showSuccess();
+            return;
+          }
+        } catch (err) {
+          // 繼續嘗試 navigator.clipboard
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(showSuccess).catch(() => {});
+        }
+      }
+
+      /**
+       * 初始化事件監聽與預設值
+       */
+      function init() {
+        // 1. 分頁切換事件
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            switchTab(btn.getAttribute('data-tab'));
+          });
+        });
+
+        // 2. 「今天」按鈕事件
+        document.querySelectorAll('.btn-today').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-today-target');
+            const mode = btn.getAttribute('data-today-mode');
+            document.getElementById(targetId).value = formatDateInput(new Date());
+            triggerCalc(mode);
+          });
+        });
+
+        // 3. 常見處方天數快選按鈕事件
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-preset-target');
+            const days = btn.getAttribute('data-preset-days');
+            const mode = btn.getAttribute('data-preset-mode');
+            document.getElementById(targetId).value = days;
+            triggerCalc(mode);
+          });
+        });
+
+        // 4. 主計算按鈕事件
+        document.getElementById('btn-calc-future').addEventListener('click', calcFuture);
+        document.getElementById('btn-calc-past').addEventListener('click', calcPast);
+        document.getElementById('btn-calc-diff').addEventListener('click', calcDiff);
+
+        // 5. 輸入變更時即時重新計算
+        document.getElementById('future-start').addEventListener('change', calcFuture);
+        document.getElementById('future-days').addEventListener('input', calcFuture);
+        document.getElementById('past-start').addEventListener('change', calcPast);
+        document.getElementById('past-days').addEventListener('input', calcPast);
+        document.getElementById('diff-start').addEventListener('change', calcDiff);
+        document.getElementById('diff-end').addEventListener('change', calcDiff);
+        document.getElementById('diff-inclusive').addEventListener('change', calcDiff);
+
+        // 6. 複製結果按鈕事件
+        document.querySelectorAll('.btn-copy').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const mode = btn.getAttribute('data-copy-mode');
+            const mainText = document.getElementById(`${mode}-main`).textContent;
+            const subText = document.getElementById(`${mode}-sub`).textContent;
+            const copyContent = `【鄭煒達診所｜過敏氣喘免疫專科 鄭堪弘醫師】\n${mainText}\n${subText}`;
+            copyTextWithFeedback(copyContent, btn);
+          });
+        });
+
+        // 7. 填入預設日期並立即計算
+        const today = new Date();
+        const todayStr = formatDateInput(today);
+        const plus28 = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 28);
+        const plus28Str = formatDateInput(plus28);
+
+        document.getElementById('future-start').value = todayStr;
+        document.getElementById('past-start').value = todayStr;
+        document.getElementById('diff-start').value = todayStr;
+        document.getElementById('diff-end').value = plus28Str;
+
+        calcFuture();
+        calcPast();
+        calcDiff();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
